@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Week 4 tutorial: Generalised linear mixed models – LSDA Tutorials</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-890f6ddb27ab3d888db436a65a8ec810.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-fd373fba937ee4782293b424e2fedf7d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-890f6ddb27ab3d888db436a65a8ec810.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<script src="coi-serviceworker.js"></script>
+<script src="progress.js" defer=""></script>
+<script src="solutions.js" defer=""></script>
+<script src="checkpoint.js" defer=""></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">LSDA Tutorials</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-longitudinal" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Longitudinal</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-longitudinal">    
+        <li>
+    <a class="dropdown-item" href="./week01.html">
+ <span class="dropdown-text">Week 1 — Exploring longitudinal data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week02.html">
+ <span class="dropdown-text">Week 2 — Linear mixed models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week03.html">
+ <span class="dropdown-text">Week 3 — Estimation and inference</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week04.html">
+ <span class="dropdown-text">Week 4 — GLMMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week05.html">
+ <span class="dropdown-text">Week 5 — GEE</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-spatial" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Spatial</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-spatial">    
+        <li>
+    <a class="dropdown-item" href="./week07.html">
+ <span class="dropdown-text">Week 7 — Geostatistics and variograms</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week08.html">
+ <span class="dropdown-text">Week 8 — Kriging and prediction</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week09.html">
+ <span class="dropdown-text">Week 9 — Areal data and Moran’s I</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week10.html">
+ <span class="dropdown-text">Week 10 — CAR models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./week11.html">
+ <span class="dropdown-text">Week 11 — Point processes</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="./setup.html"> 
+<span class="menu-text">Install R packages</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a>
+  <ul class="collapse">
+  <li><a href="#the-data" id="toc-the-data" class="nav-link" data-scroll-target="#the-data">The data</a></li>
+  </ul></li>
+  <li><a href="#q1-from-a-glm-to-a-generalised-linear-mixed-model" id="toc-q1-from-a-glm-to-a-generalised-linear-mixed-model" class="nav-link" data-scroll-target="#q1-from-a-glm-to-a-generalised-linear-mixed-model">Q1: from a GLM to a generalised linear mixed model</a></li>
+  <li><a href="#q2-a-binary-response-and-how-the-likelihood-is-approximated" id="toc-q2-a-binary-response-and-how-the-likelihood-is-approximated" class="nav-link" data-scroll-target="#q2-a-binary-response-and-how-the-likelihood-is-approximated">Q2: a binary response, and how the likelihood is approximated</a></li>
+  <li><a href="#week-4-complete" id="toc-week-4-complete" class="nav-link" data-scroll-target="#week-4-complete">Week 4 complete</a>
+  <ul class="collapse">
+  <li><a href="#what-you-have-learnt" id="toc-what-you-have-learnt" class="nav-link" data-scroll-target="#what-you-have-learnt">What you have learnt</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Week 4 tutorial: Generalised linear mixed models</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Week 4 — Generalised linear mixed models</em></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How to use this page
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Each exercise below is a live R session. Type your answer and press Run; you can experiment freely, nothing is saved and nothing can break. The first block takes a few seconds to start while R loads in your browser.</p>
+<p>Worked solutions are on Canvas.</p>
+</div>
+</div>
+</div>
+<div class="cell" data-edit="false">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImVkaXQiOmZhbHNlLCJldmFsIjp0cnVlLCJvdXRwdXQiOmZhbHNlfSwiY29kZSI6IndlYnI6Omluc3RhbGwoXCJncmFkZXRoaXNcIiwgcXVpZXQgPSBUUlVFKVxubGlicmFyeShncmFkZXRoaXMpXG5vcHRpb25zKHdlYnIuZXhlcmNpc2UuY2hlY2tlciA9IGZ1bmN0aW9uKFxuICBsYWJlbCwgdXNlcl9jb2RlLCBzb2x1dGlvbl9jb2RlLCBjaGVja19jb2RlLCBlbnZpcl9yZXN1bHQsIGV2YWx1YXRlX3Jlc3VsdCxcbiAgZW52aXJfcHJlcCwgbGFzdF92YWx1ZSwgZW5naW5lLCBzdGFnZSwgLi4uXG4pIHtcbiAgaWYgKGlzLm51bGwoY2hlY2tfY29kZSkpIHtcbiAgICAjIE5vIGdyYWRpbmcgY29kZSwgc28ganVzdCBza2lwIGdyYWRpbmdcbiAgICBpbnZpc2libGUoTlVMTClcbiAgfSBlbHNlIGlmIChpcy5udWxsKGxhYmVsKSkge1xuICAgIGxpc3QoXG4gICAgICBjb3JyZWN0ID0gRkFMU0UsXG4gICAgICB0eXBlID0gXCJ3YXJuaW5nXCIsXG4gICAgICBtZXNzYWdlID0gXCJBbGwgZXhlcmNpc2VzIG11c3QgaGF2ZSBhIGxhYmVsLlwiXG4gICAgKVxuICB9IGVsc2UgaWYgKGlzLm51bGwoc29sdXRpb25fY29kZSkpIHtcbiAgICBsaXN0KFxuICAgICAgY29ycmVjdCA9IEZBTFNFLFxuICAgICAgdHlwZSA9IFwid2FybmluZ1wiLFxuICAgICAgbWVzc2FnZSA9IGh0bWx0b29sczo6dGFncyRkaXYoXG4gICAgICAgIGh0bWx0b29sczo6dGFncyRwKFwiQSBwcm9ibGVtIG9jY3VycmVkIGdyYWRpbmcgdGhpcyBleGVyY2lzZS5cIiksXG4gICAgICAgIGh0bWx0b29sczo6dGFncyRwKFxuICAgICAgICAgIFwiTm8gc29sdXRpb24gY29kZSB3YXMgZm91bmQuIE5vdGUgdGhhdCBncmFkaW5nIGV4ZXJjaXNlcyB1c2luZyB0aGUgXCIsXG4gICAgICAgICAgaHRtbHRvb2xzOjp0YWdzJGNvZGUoXCJncmFkZXRoaXNcIiksXG4gICAgICAgICAgXCJwYWNrYWdlIHJlcXVpcmVzIGEgbW9kZWwgc29sdXRpb24gdG8gYmUgaW5jbHVkZWQgaW4gdGhlIGRvY3VtZW50LlwiXG4gICAgICAgIClcbiAgICAgIClcbiAgICApXG4gIH0gZWxzZSB7XG4gICAgZ3JhZGV0aGlzOjpncmFkZXRoaXNfZXhlcmNpc2VfY2hlY2tlcihcbiAgICAgIGxhYmVsID0gbGFiZWwsIHNvbHV0aW9uX2NvZGUgPSBzb2x1dGlvbl9jb2RlLCB1c2VyX2NvZGUgPSB1c2VyX2NvZGUsXG4gICAgICBjaGVja19jb2RlID0gY2hlY2tfY29kZSwgZW52aXJfcmVzdWx0ID0gZW52aXJfcmVzdWx0LFxuICAgICAgZXZhbHVhdGVfcmVzdWx0ID0gZXZhbHVhdGVfcmVzdWx0LCBlbnZpcl9wcmVwID0gZW52aXJfcHJlcCxcbiAgICAgIGxhc3RfdmFsdWUgPSBsYXN0X3ZhbHVlLCBzdGFnZSA9IHN0YWdlLCBlbmdpbmUgPSBlbmdpbmUpXG4gIH1cbn0pIn0=
+</script>
+</div>
+</div>
+<div class="cell" data-edit="false">
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImVkaXQiOmZhbHNlLCJldmFsIjp0cnVlLCJvdXRwdXQiOmZhbHNlfSwiY29kZSI6IiMgZ2xtbVBRTCgpIGluIGl0ZW0gNyBpcyBNQVNTJ3MsIGJ1dCBpdCBmaXRzIHRocm91Z2ggbmxtZTo6bG1lIGFuZCBmYWlscyB3aXRoXG4jIFwicGFja2FnZSAnbmxtZScgaXMgZXNzZW50aWFsXCIgdW5sZXNzIG5sbWUgaXMgYXR0YWNoZWQsIG5vdCBtZXJlbHkgaW5zdGFsbGVkLiJ9
+</script>
+</div>
+</div>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>So far the response has been continuous and roughly normal. This week it is a <strong>count</strong>, so the linear mixed model no longer applies directly. You extend it in the same way an ordinary linear model is extended to a GLM: a link function and a non-normal distribution, with the random effects still entering on the linear predictor scale.</p>
+<p>That change has a cost. The likelihood of a generalised linear mixed model involves an integral over the random effects with no closed form, so it has to be approximated — and the approximations do not all agree. Much of this sheet is about seeing that for yourself.</p>
+<p>By the end of this sheet you should be able to:</p>
+<ul>
+<li>fit a GLM to repeated counts and recognise why it is not enough;</li>
+<li>fit a Poisson GLMM with <code>glmmPQL</code> and with <code>glmer</code>;</li>
+<li>explain why the GLMM likelihood cannot be evaluated exactly, and what PQL, Laplace and adaptive quadrature each do about it; and</li>
+<li>say when PQL is adequate and when it is not.</li>
+</ul>
+<section id="the-data" class="level3">
+<h3 class="anchored" data-anchor-id="the-data">The data</h3>
+<p><code>epil</code> records <strong>two-week seizure counts for 59 people with epilepsy</strong>. Seizures were counted over an eight-week baseline period; patients were then randomised to progabide or placebo, and counted over four successive two-week periods. It comes with the <code>MASS</code> package rather than with the course package.</p>
+<p>There are 236 rows: 59 patients by 4 periods.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Column</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>y</code></td>
+<td style="text-align: left;">seizure count in the two-week period — the response</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>trt</code></td>
+<td style="text-align: left;">treatment, <code>placebo</code> or <code>progabide</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>base</code></td>
+<td style="text-align: left;">seizure count over the eight-week baseline</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>age</code></td>
+<td style="text-align: left;">age in years</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>subject</code></td>
+<td style="text-align: left;">patient identifier</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>period</code></td>
+<td style="text-align: left;">which of the four periods, 1 to 4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lbase</code></td>
+<td style="text-align: left;">centred log baseline count</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lage</code></td>
+<td style="text-align: left;">centred log age</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>V4</code></td>
+<td style="text-align: left;">indicator for the fourth period</td>
+</tr>
+</tbody>
+</table>
+<p><code>lbase</code> and <code>lage</code> are the centred log versions of <code>base</code> and <code>age</code>; they are what the models below use, because centring makes the intercept interpretable.</p>
+<p>Load it with:</p>
+<div class="cell" data-exercise="given01" data-envir="lsda-session">
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJnaXZlbjAxIn0sImNvZGUiOiJsaWJyYXJ5KE1BU1MpXG5kYXRhKGVwaWwpIn0=
+</script>
+</div>
+</div>
+<p><code>help(epil)</code> gives the full description.</p>
+</section>
+</section>
+<section id="q1-from-a-glm-to-a-generalised-linear-mixed-model" class="level2">
+<h2 class="anchored" data-anchor-id="q1-from-a-glm-to-a-generalised-linear-mixed-model">Q1: from a GLM to a generalised linear mixed model</h2>
+<ol type="1">
+<li>For each placebo and treatment group, extract the epilepsy seizure counts at each period as a single vector and form a data frame with row vector containing the counts at different periods.</li>
+</ol>
+<div class="cell" data-exercise="q02" data-envir="lsda-session">
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDIifSwiY29kZSI6ImxpYnJhcnkoTUFTUylcbmxpYnJhcnkobGF0dGljZSlcbmxpYnJhcnkoZHBseXIpXG5saWJyYXJ5KHRpZHlyKVxuXG4jIERpc3BsYXkgZXBpbCBkYXRhXG5cbmRhdGEoZXBpbClcblxuaGVhZChlcGlsKVxuXG4jIERpc3BsYXkgdHJlYXRtZW50LCBwZXJpb2QsIGFuZCBzdWJqZWN0IGRpc3RyaWJ1dGlvbnNcbmxpc3QoXG4gIHRydCA9IHRhYmxlKGVwaWwkdHJ0KSxcbiAgcGVyaW9kID0gdGFibGUoZXBpbCRwZXJpb2QpLFxuICBzdWJqZWN0ID0gdGFibGUoZXBpbCRzdWJqZWN0KVxuKVxuXG4jIENyZWF0ZSBhIHN1bW1hcnkgdGFibGUgZm9yIGVhY2ggdHJlYXRtZW50IGdyb3VwXG5lcGlsX3N1bW1hcnkgPC0gZXBpbCAlPiVcbiAgZHBseXI6OnNlbGVjdChzdWJqZWN0LCBwZXJpb2QsIHRydCwgeSkgJT4lXG4gIHRpZHlyOjpfX19fX18obmFtZXNfZnJvbSA9IHBlcmlvZCwgdmFsdWVzX2Zyb20gPSB5KVxuXG4jIFNwbGl0IGludG8gcGxhY2VibyBhbmQgdHJlYXRtZW50IGdyb3Vwc1xucGxhY2VibyAgIDwtIGRwbHlyOjpfX19fX18oZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwbGFjZWJvXCIpICU+JVxuICBkcGx5cjo6c2VsZWN0KC1jKHRydCwgc3ViamVjdCkpXG50cmVhdG1lbnQgPC0gZHBseXI6Ol9fX19fXyhlcGlsX3N1bW1hcnksIHRydCA9PSBcInByb2dhYmlkZVwiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxuXG4jIFJlbmFtZSBjb2x1bW5zIHRvIHJlZmxlY3QgcGVyaW9kc1xubmFtZXMocGxhY2VibykgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHBsYWNlYm8pKVxubmFtZXModHJlYXRtZW50KSA8LSBwYXN0ZTAoXCJwZXJpb2RcIiwgbmFtZXModHJlYXRtZW50KSkifQ==
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q02" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q02">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-6-1"><a href="#interpolate-6-1" aria-hidden="true" tabindex="-1"></a><span class="st">`</span><span class="at">epil</span><span class="st">`</span> is already <span class="cf">in</span> long form. You want one column per period and one row per</span>
+<span id="interpolate-6-2"><a href="#interpolate-6-2" aria-hidden="true" tabindex="-1"></a>patient, split by treatment group — so subset by <span class="st">`</span><span class="at">trt</span><span class="st">`</span> and then reshape.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q02">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>The reshaped counts give one row per patient and one column per two-week period, separately for the placebo and treatment arms. This is the wide layout you need for the covariance and correlation matrices in the next item — the modelling later uses the long form.</p>
+<p>Look at the counts themselves: they are small, skewed, and a few patients have very large values. That shape is what makes a Poisson model appropriate and a Gaussian one not.</p>
+</div>
+</details>
+<ol start="2" type="1">
+<li>Based on (1), for each group calculate the sample covariance matrix and sample correlation matrix.</li>
+</ol>
+<div class="cell" data-exercise="q03" data-setup="true">
+<script type="exercise-setup-q03-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTAzIiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpIn0=
+</script>
+</div>
+<div class="cell" data-exercise="q03" data-envir="lsda-session">
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDMifSwiY29kZSI6Il9fX19fXyhwbGFjZWJvKVxuY292KHRyZWF0bWVudClcbl9fX19fXyhwbGFjZWJvKVxuY29yKHRyZWF0bWVudCkifQ==
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q03" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q03">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-11-1"><a href="#interpolate-11-1" aria-hidden="true" tabindex="-1"></a><span class="st">`</span><span class="at">cov()</span><span class="st">`</span> and <span class="st">`</span><span class="at">cor()</span><span class="st">`</span> on each group<span class="st">'s matrix of counts. Compare the two: is the</span></span>
+<span id="interpolate-11-2"><a href="#interpolate-11-2" aria-hidden="true" tabindex="-1"></a><span class="st">within-patient correlation similar in the placebo and treatment arms?</span></span>
+<span id="interpolate-11-3"><a href="#interpolate-11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="interpolate-11-4"><a href="#interpolate-11-4" aria-hidden="true" tabindex="-1"></a><span class="st">`placebo` and `treatment` are the two data frames you built in item 1, so run</span></span>
+<span id="interpolate-11-5"><a href="#interpolate-11-5" aria-hidden="true" tabindex="-1"></a><span class="st">that one first; if you get `object '</span>placebo<span class="st">' not found`, that is why.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q03">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>The correlation matrices are the point. Within a patient, seizure counts across the four periods are strongly and fairly uniformly correlated — a patient who seizes often in one period does so in all of them.</p>
+<p>That is not a nuisance to be removed; it is real biological variation in susceptibility between patients. Ignoring it, as the GLM in item 5 does, treats each of the four periods as four independent pieces of evidence when they are much closer to one.</p>
+</div>
+</details>
+<ol start="3" type="1">
+<li>Based on (1), for each group produce a pairwise scatter plot. Report your finding.</li>
+</ol>
+<!-- 4. -->
+<!-- Based on (1), for each group produce a back-to-back boxplot, i.e., a -->
+<!-- single plot containing boxplots of the counts at the four periods. -->
+<!-- Observe if the counts change with time and compare the two groups. -->
+<div class="cell" data-exercise="q04" data-setup="true">
+<script type="exercise-setup-q04-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA0Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpIn0=
+</script>
+</div>
+<div class="cell" data-exercise="q04" data-envir="lsda-session">
+<div>
+<div id="webr-14" class="exercise-cell">
+
+</div>
+<script type="webr-14-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDQifSwiY29kZSI6Il9fX19fXyhwbGFjZWJvLCBtYWluPVwiUGxhY2Vib1wiKVxucGFpcnModHJlYXRtZW50LCBtYWluPVwiVHJlYXRtZW50XCIpIn0=
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q04" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q04">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-16-1"><a href="#interpolate-16-1" aria-hidden="true" tabindex="-1"></a><span class="st">`</span><span class="at">pairs()</span><span class="st">`</span> on each group, again using the data frames from item <span class="dv">1</span>, so run that</span>
+<span id="interpolate-16-2"><a href="#interpolate-16-2" aria-hidden="true" tabindex="-1"></a>one first.</span>
+<span id="interpolate-16-3"><a href="#interpolate-16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="interpolate-16-4"><a href="#interpolate-16-4" aria-hidden="true" tabindex="-1"></a>Counts are skewed, so the clouds will look quite unlike the tidy ellipses you</span>
+<span id="interpolate-16-5"><a href="#interpolate-16-5" aria-hidden="true" tabindex="-1"></a>saw <span class="cf">for</span> the cattle weights.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q04">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>The pairwise plots show the same thing as the correlation matrices, in a form where the skewness is visible too. Compare these clouds with the tidy ellipses of the cattle weights in week 1: count data are not symmetric, and a few patients sit far out on every axis at once.</p>
+</div>
+</details>
+<ol start="4" type="1">
+<li>Consider a Poisson GLM applied to the <code>epil</code> dataset to analyse the effect of treatment on seizure counts. Assume the seizure count follows a Poisson distribution with mean <span class="math inline">\(\lambda\)</span>, where</li>
+</ol>
+<p><span class="math display">\[
+\log(\lambda) = \eta
+\]</span> <span class="math display">\[
+\eta = \beta_0 + \beta_1 (\text{lbase}) + \beta_2 (\text{trt}) + \beta_3 (\text{lbase} \times \text{trt}) + \beta_4 (\text{lage}) + \beta_5 (\text{period}).
+\]</span></p>
+<p>Which of these covariates are statistically significant? Interpret your results.</p>
+<div class="cell" data-exercise="q05" data-setup="true">
+<script type="exercise-setup-q05-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA1Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpIn0=
+</script>
+</div>
+<div class="cell" data-exercise="q05" data-envir="lsda-session">
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDUifSwiY29kZSI6ImVwaWwuZ2xtIDwtIGdsbSh5IH4gbGJhc2UqdHJ0K2xhZ2UrcGVyaW9kLCBmYW1pbHk9X19fX19fLCBkYXRhPWVwaWwpXG5cbnN1bW1hcnkoZXBpbC5nbG0pXG5cbjEtcGNoaXNxKDg2OS4zNywgMjMwKSJ9
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q05" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q05">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-21-1"><a href="#interpolate-21-1" aria-hidden="true" tabindex="-1"></a>A Poisson GLM is <span class="st">`</span><span class="at">glm(..., family = poisson)</span><span class="st">`</span>. The link is log by default, so</span>
+<span id="interpolate-21-2"><a href="#interpolate-21-2" aria-hidden="true" tabindex="-1"></a>each coefficient is a log rate ratio<span class="sc">:</span> <span class="st">`</span><span class="at">exp(coef)</span><span class="st">`</span> is the multiplicative effect on</span>
+<span id="interpolate-21-3"><a href="#interpolate-21-3" aria-hidden="true" tabindex="-1"></a>the expected seizure count.</span>
+<span id="interpolate-21-4"><a href="#interpolate-21-4" aria-hidden="true" tabindex="-1"></a>The interaction <span class="st">`</span><span class="at">lbase * trt</span><span class="st">`</span> asks whether the treatment effect depends on the</span>
+<span id="interpolate-21-5"><a href="#interpolate-21-5" aria-hidden="true" tabindex="-1"></a>baseline rate.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q05">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>Read the coefficients as log rate ratios: <code>exp(coef)</code> is the multiplicative effect on the expected count. The coefficient on <code>lbase</code> is close to 1, meaning the seizure rate is roughly proportional to the baseline rate, which is what you would hope.</p>
+<p>Now look at the residual deviance against its degrees of freedom, and at the chi-squared p-value computed underneath. The deviance is far larger than the degrees of freedom, so the model fits badly: there is much more variation than a Poisson with these covariates allows.</p>
+<p>There are two possible causes and this test cannot separate them — genuine overdispersion, or the correlation within patients that the model is ignoring. Item 6 addresses the second.</p>
+</div>
+</details>
+<ol start="5" type="1">
+<li>In Question (4) above, if the variable <em>Period</em> is treated as a factor with four levels, use the model to refit the data. Observe if each time period has a significant effect and interpret your results.</li>
+</ol>
+<div class="cell" data-exercise="q06" data-setup="true">
+<script type="exercise-setup-q06-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA2Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpXG5lcGlsLmdsbSA8LSBnbG0oeSB+IGxiYXNlKnRydCtsYWdlK3BlcmlvZCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG4xLXBjaGlzcSg4NjkuMzcsIDIzMCkifQ==
+</script>
+</div>
+<div class="cell" data-exercise="q06" data-envir="lsda-session">
+<div>
+<div id="webr-24" class="exercise-cell">
+
+</div>
+<script type="webr-24-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDYifSwiY29kZSI6ImZwZXJpb2QgPC0gX19fX19fKGVwaWwkcGVyaW9kKVxuXG5mZXBpbCA8LSBkYXRhLmZyYW1lKGVwaWwsZnBlcmlvZClcblxuZmVwaWwuZ2xtIDwtIGdsbSh5fmxiYXNlKnRydCtsYWdlK2ZwZXJpb2QsIGZhbWlseT1wb2lzc29uLCBkYXRhPWZlcGlsKVxuXG5zdW1tYXJ5KGZlcGlsLmdsbSlcblxuMS1wY2hpc3EoIDg2Ny42LDIyOCkifQ==
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q06" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q06">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-26-1"><a href="#interpolate-26-1" aria-hidden="true" tabindex="-1"></a>Wrap <span class="st">`</span><span class="at">period</span><span class="st">`</span> <span class="cf">in</span> <span class="st">`</span><span class="at">factor()</span><span class="st">`</span> so each of the four periods gets its own coefficient</span>
+<span id="interpolate-26-2"><a href="#interpolate-26-2" aria-hidden="true" tabindex="-1"></a>instead of assuming a straight<span class="sc">-</span>line trend <span class="cf">in</span> period number.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q06">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>Treating <code>period</code> as a factor lets each of the four periods take its own effect instead of forcing a straight line in period number. It costs two extra parameters.</p>
+<p>The deviance barely improves, which says the linear-in-period assumption was not the problem. That is useful negative information: the misfit is not about the shape of the time trend.</p>
+</div>
+</details>
+<ol start="6" type="1">
+<li>Reconsider Questions (4) and (5), but this time use GLMM (PQL approach) to analyse the data, incorporating a random intercept.</li>
+</ol>
+<div class="cell" data-exercise="q07" data-setup="true">
+<script type="exercise-setup-q07-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA3Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpXG5lcGlsLmdsbSA8LSBnbG0oeSB+IGxiYXNlKnRydCtsYWdlK3BlcmlvZCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG4xLXBjaGlzcSg4NjkuMzcsIDIzMClcbmZwZXJpb2QgPC0gYXMuZmFjdG9yKGVwaWwkcGVyaW9kKVxuXG5mZXBpbCA8LSBkYXRhLmZyYW1lKGVwaWwsZnBlcmlvZClcblxuZmVwaWwuZ2xtIDwtIGdsbSh5fmxiYXNlKnRydCtsYWdlK2ZwZXJpb2QsIGZhbWlseT1wb2lzc29uLCBkYXRhPWZlcGlsKVxuXG5cbjEtcGNoaXNxKCA4NjcuNiwyMjgpIn0=
+</script>
+</div>
+<div class="cell" data-exercise="q07" data-envir="lsda-session">
+<div>
+<div id="webr-29" class="exercise-cell">
+
+</div>
+<script type="webr-29-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDcifSwiY29kZSI6ImVwaWwuZ2xtbSA8LSBfX19fX18oeX5sYmFzZSp0cnQrbGFnZStwZXJpb2QscmFuZG9tPX5fX19fX198c3ViamVjdCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuc3VtbWFyeShlcGlsLmdsbW0pXG5cbmZlcGlsLmdsbW0gPC0gZ2xtbVBRTCh5fmxiYXNlKnRydCtsYWdlK2ZwZXJpb2QscmFuZG9tPX4xfHN1YmplY3QsIGZhbWlseT1wb2lzc29uLCBkYXRhPWZlcGlsKVxuXG5zdW1tYXJ5KGZlcGlsLmdsbW0pIn0=
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q07" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q07">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-31-1"><a href="#interpolate-31-1" aria-hidden="true" tabindex="-1"></a><span class="st">`</span><span class="at">MASS</span><span class="st">`</span> provides a penalised quasi<span class="sc">-</span>likelihood fitter <span class="cf">for</span> GLMMs. Give it a</span>
+<span id="interpolate-31-2"><a href="#interpolate-31-2" aria-hidden="true" tabindex="-1"></a>random intercept per patient. This adds a</span>
+<span id="interpolate-31-3"><a href="#interpolate-31-3" aria-hidden="true" tabindex="-1"></a>patient<span class="sc">-</span>specific intercept, so patients who seize more often than the model</span>
+<span id="interpolate-31-4"><a href="#interpolate-31-4" aria-hidden="true" tabindex="-1"></a>expects are accounted <span class="cf">for</span> rather than inflating the apparent precision.</span>
+<span id="interpolate-31-5"><a href="#interpolate-31-5" aria-hidden="true" tabindex="-1"></a>Compare the standard errors with the GLM<span class="sc">:</span> what happened, and why?</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q07">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>The random intercept is the substantive change. Each patient now has their own baseline rate, so patients who simply seize more than their covariates predict are accounted for rather than inflating the apparent evidence.</p>
+<p>Two things to compare with the GLM in item 5.</p>
+<p>The <strong>standard errors</strong> are larger, particularly for the between-patient covariates such as <code>trt</code>. Ignoring the clustering had overstated how much independent information the data carried.</p>
+<p>The <strong>random intercept standard deviation</strong> is substantial. That is the between-patient variation in susceptibility, and it is exactly what the Poisson GLM had to absorb as overdispersion.</p>
+<p>One more point about interpretation. A GLMM coefficient is <em>subject-specific</em>: it compares the same patient under two covariate values. The GEE you meet next week estimates a population-averaged effect instead, and for a non-linear link the two are genuinely different quantities.</p>
+</div>
+</details>
+</section>
+<section id="q2-a-binary-response-and-how-the-likelihood-is-approximated" class="level2">
+<h2 class="anchored" data-anchor-id="q2-a-binary-response-and-how-the-likelihood-is-approximated">Q2: a binary response, and how the likelihood is approximated</h2>
+<p>The epilepsy response is a count, and for counts the approximations below behave well. Binary responses are the hard case, and they are what you meet next week, so it is worth seeing the difference here.</p>
+<p>The <code>ichs</code> data in the course package record whether each of 250 preschool children had a respiratory infection at each of six visits, together with their vitamin A status. Six binary observations per child is very little information per cluster — exactly where penalised quasi-likelihood is known to struggle.</p>
+<ol type="1">
+<li>Fit a logistic GLMM for respiratory infection on time, age, gender and vitamin A status, with a random intercept per child, using penalised quasi-likelihood. Report the estimated effect of vitamin A deficiency and the between-child standard deviation.</li>
+</ol>
+<div class="cell" data-exercise="q08" data-setup="true">
+<script type="exercise-setup-q08-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA4Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpXG5lcGlsLmdsbSA8LSBnbG0oeSB+IGxiYXNlKnRydCtsYWdlK3BlcmlvZCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG4xLXBjaGlzcSg4NjkuMzcsIDIzMClcbmZwZXJpb2QgPC0gYXMuZmFjdG9yKGVwaWwkcGVyaW9kKVxuXG5mZXBpbCA8LSBkYXRhLmZyYW1lKGVwaWwsZnBlcmlvZClcblxuZmVwaWwuZ2xtIDwtIGdsbSh5fmxiYXNlKnRydCtsYWdlK2ZwZXJpb2QsIGZhbWlseT1wb2lzc29uLCBkYXRhPWZlcGlsKVxuXG5cbjEtcGNoaXNxKCA4NjcuNiwyMjgpXG5lcGlsLmdsbW0gPC0gZ2xtbVBRTCh5fmxiYXNlKnRydCtsYWdlK3BlcmlvZCxyYW5kb209fjF8c3ViamVjdCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG5mZXBpbC5nbG1tIDwtIGdsbW1QUUwoeX5sYmFzZSp0cnQrbGFnZStmcGVyaW9kLHJhbmRvbT1+MXxzdWJqZWN0LCBmYW1pbHk9cG9pc3NvbiwgZGF0YT1mZXBpbCkifQ==
+</script>
+</div>
+<div class="cell" data-exercise="q08" data-envir="lsda-session">
+<div>
+<div id="webr-34" class="exercise-cell">
+
+</div>
+<script type="webr-34-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDgifSwiY29kZSI6ImxpYnJhcnkoTUFTUylcbmxpYnJhcnkobmxtZSlcblxuZGF0YShpY2hzLCBwYWNrYWdlID0gXCJsc2RhXCIpXG5cbmljaHMkdml0QSA8LSBmYWN0b3IoaWNocyR2aXRBLCBsZXZlbHMgPSBjKDAsIDEpLFxuICAgICAgICAgICAgICAgICAgICBsYWJlbHMgPSBjKFwic3VmZmljaWVudFwiLCBcImRlZmljaWVudFwiKSlcblxuaWNocy5wcWwgPC0gX19fX19fKGluZmVjdGlvbiB+IHRpbWUgKyBhZ2UgKyBnZW5kZXIgKyB2aXRBLFxuICAgICAgICAgICAgICAgICAgIHJhbmRvbSA9IH4gX19fX19fIHwgaWQsXG4gICAgICAgICAgICAgICAgICAgZmFtaWx5ID0gX19fX19fLCBkYXRhID0gaWNocylcblxuc3VtbWFyeShpY2hzLnBxbCkifQ==
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q08" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q08">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-36-1"><a href="#interpolate-36-1" aria-hidden="true" tabindex="-1"></a>The same fitter as Q1 item <span class="dv">6</span><span class="sc">:</span> <span class="st">`</span><span class="at">glmmPQL()</span><span class="st">`</span> from <span class="st">`</span><span class="at">MASS</span><span class="st">`</span>. A random intercept per child</span>
+<span id="interpolate-36-2"><a href="#interpolate-36-2" aria-hidden="true" tabindex="-1"></a>is <span class="st">`</span><span class="at">random = ~ 1 | id</span><span class="st">`</span>. The response is <span class="dv">0</span><span class="sc">/</span><span class="dv">1</span>, so <span class="st">`</span><span class="at">family = binomial</span><span class="st">`</span>.</span>
+<span id="interpolate-36-3"><a href="#interpolate-36-3" aria-hidden="true" tabindex="-1"></a>Read two things off the output<span class="sc">:</span> the <span class="st">`</span><span class="at">vitAdeficient</span><span class="st">`</span> row of the coefficient</span>
+<span id="interpolate-36-4"><a href="#interpolate-36-4" aria-hidden="true" tabindex="-1"></a>table, and the random<span class="sc">-</span>intercept standard deviation above it.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q08">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>PQL puts the vitamin A coefficient at about <strong>0.48</strong> on the log-odds scale, with a between-child standard deviation of about <strong>2.33</strong>.</p>
+<p>That standard deviation is large. On the logit scale a value of 2.33 means children differ enormously in their underlying susceptibility — far more than the covariates explain. Keep both numbers; the next item refits the same model by a better approximation and you will compare.</p>
+<p>Note the interpretation. Because the random intercept is held fixed, <span class="math inline">\(\exp(0.48) \approx 1.6\)</span> is the odds ratio <strong>for a given child</strong> — the subject-specific effect. Next week’s GEE answers a different question about the same data.</p>
+</div>
+</details>
+<ol start="2" type="1">
+<li>Refit the same model by Laplace approximation and then by adaptive Gaussian quadrature with 25 points, and compare all three sets of estimates. Which differences matter, and what do they tell you about PQL?</li>
+</ol>
+<div class="cell" data-exercise="q09" data-setup="true">
+<script type="exercise-setup-q09-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoicTA5Iiwic2V0dXAiOnRydWV9LCJjb2RlIjoibGlicmFyeShNQVNTKVxubGlicmFyeShsYXR0aWNlKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkodGlkeXIpXG5cbiMgRGlzcGxheSBlcGlsIGRhdGFcblxuZGF0YShlcGlsKVxuXG5cbiMgRGlzcGxheSB0cmVhdG1lbnQsIHBlcmlvZCwgYW5kIHN1YmplY3QgZGlzdHJpYnV0aW9uc1xubGlzdChcbiAgdHJ0ID0gdGFibGUoZXBpbCR0cnQpLFxuICBwZXJpb2QgPSB0YWJsZShlcGlsJHBlcmlvZCksXG4gIHN1YmplY3QgPSB0YWJsZShlcGlsJHN1YmplY3QpXG4pXG5cbiMgQ3JlYXRlIGEgc3VtbWFyeSB0YWJsZSBmb3IgZWFjaCB0cmVhdG1lbnQgZ3JvdXBcbmVwaWxfc3VtbWFyeSA8LSBlcGlsICU+JVxuICBkcGx5cjo6c2VsZWN0KHN1YmplY3QsIHBlcmlvZCwgdHJ0LCB5KSAlPiVcbiAgdGlkeXI6OnBpdm90X3dpZGVyKG5hbWVzX2Zyb20gPSBwZXJpb2QsIHZhbHVlc19mcm9tID0geSlcblxuIyBTcGxpdCBpbnRvIHBsYWNlYm8gYW5kIHRyZWF0bWVudCBncm91cHNcbnBsYWNlYm8gICA8LSBkcGx5cjo6ZmlsdGVyKGVwaWxfc3VtbWFyeSwgdHJ0ID09IFwicGxhY2Vib1wiKSAlPiVcbiAgZHBseXI6OnNlbGVjdCgtYyh0cnQsIHN1YmplY3QpKVxudHJlYXRtZW50IDwtIGRwbHlyOjpmaWx0ZXIoZXBpbF9zdW1tYXJ5LCB0cnQgPT0gXCJwcm9nYWJpZGVcIikgJT4lXG4gIGRwbHlyOjpzZWxlY3QoLWModHJ0LCBzdWJqZWN0KSlcblxuIyBSZW5hbWUgY29sdW1ucyB0byByZWZsZWN0IHBlcmlvZHNcbm5hbWVzKHBsYWNlYm8pIDwtIHBhc3RlMChcInBlcmlvZFwiLCBuYW1lcyhwbGFjZWJvKSlcbm5hbWVzKHRyZWF0bWVudCkgPC0gcGFzdGUwKFwicGVyaW9kXCIsIG5hbWVzKHRyZWF0bWVudCkpXG5jb3YocGxhY2VibylcbmNvdih0cmVhdG1lbnQpXG5jb3IocGxhY2VibylcbmNvcih0cmVhdG1lbnQpXG5lcGlsLmdsbSA8LSBnbG0oeSB+IGxiYXNlKnRydCtsYWdlK3BlcmlvZCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG4xLXBjaGlzcSg4NjkuMzcsIDIzMClcbmZwZXJpb2QgPC0gYXMuZmFjdG9yKGVwaWwkcGVyaW9kKVxuXG5mZXBpbCA8LSBkYXRhLmZyYW1lKGVwaWwsZnBlcmlvZClcblxuZmVwaWwuZ2xtIDwtIGdsbSh5fmxiYXNlKnRydCtsYWdlK2ZwZXJpb2QsIGZhbWlseT1wb2lzc29uLCBkYXRhPWZlcGlsKVxuXG5cbjEtcGNoaXNxKCA4NjcuNiwyMjgpXG5lcGlsLmdsbW0gPC0gZ2xtbVBRTCh5fmxiYXNlKnRydCtsYWdlK3BlcmlvZCxyYW5kb209fjF8c3ViamVjdCwgZmFtaWx5PXBvaXNzb24sIGRhdGE9ZXBpbClcblxuXG5mZXBpbC5nbG1tIDwtIGdsbW1QUUwoeX5sYmFzZSp0cnQrbGFnZStmcGVyaW9kLHJhbmRvbT1+MXxzdWJqZWN0LCBmYW1pbHk9cG9pc3NvbiwgZGF0YT1mZXBpbClcblxubGlicmFyeShNQVNTKVxubGlicmFyeShubG1lKVxuXG5kYXRhKGljaHMsIHBhY2thZ2UgPSBcImxzZGFcIilcblxuaWNocyR2aXRBIDwtIGZhY3RvcihpY2hzJHZpdEEsIGxldmVscyA9IGMoMCwgMSksXG4gICAgICAgICAgICAgICAgICAgIGxhYmVscyA9IGMoXCJzdWZmaWNpZW50XCIsIFwiZGVmaWNpZW50XCIpKVxuXG5pY2hzLnBxbCA8LSBnbG1tUFFMKGluZmVjdGlvbiB+IHRpbWUgKyBhZ2UgKyBnZW5kZXIgKyB2aXRBLFxuICAgICAgICAgICAgICAgICAgIHJhbmRvbSA9IH4gMSB8IGlkLFxuICAgICAgICAgICAgICAgICAgIGZhbWlseSA9IGJpbm9taWFsLCBkYXRhID0gaWNocykifQ==
+</script>
+</div>
+<div class="cell" data-exercise="q09" data-envir="lsda-session">
+<div>
+<div id="webr-39" class="exercise-cell">
+
+</div>
+<script type="webr-39-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImVudmlyIjoibHNkYS1zZXNzaW9uIiwiZXZhbCI6dHJ1ZSwiZXhlcmNpc2UiOiJxMDkifSwiY29kZSI6ImxpYnJhcnkobG1lNClcblxuaWNocy5sYXAgPC0gX19fX19fKGluZmVjdGlvbiB+IHRpbWUgKyBhZ2UgKyBnZW5kZXIgKyB2aXRBICsgKDEgfCBpZCksXG4gICAgICAgICAgICAgICAgICAgZmFtaWx5ID0gYmlub21pYWwsIGRhdGEgPSBpY2hzKVxuXG5pY2hzLmFncSA8LSB1cGRhdGUoaWNocy5sYXAsIG5BR1EgPSBfX19fX18pXG5cbnJvdW5kKGNiaW5kKFBRTCAgICAgPSBzdW1tYXJ5KGljaHMucHFsKSR0VGFibGVbLCBcIlZhbHVlXCJdLFxuICAgICAgICAgICAgTGFwbGFjZSA9IGZpeGVmKGljaHMubGFwKSxcbiAgICAgICAgICAgIEFHUTI1ICAgPSBmaXhlZihpY2hzLmFncSkpLCAzKVxuXG5jKExhcGxhY2UgPSBhcy5udW1lcmljKGxvZ0xpayhpY2hzLmxhcCkpLCBBR1EyNSA9IGFzLm51bWVyaWMobG9nTGlrKGljaHMuYWdxKSkpIn0=
+</script>
+</div>
+</div>
+<div class="cell" data-exercise="q09" data-hint="true">
+<div class="webr-ojs-exercise exercise-hint d-none" data-exercise="q09">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="interpolate-41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="interpolate-41-1"><a href="#interpolate-41-1" aria-hidden="true" tabindex="-1"></a><span class="st">`</span><span class="at">lme4::glmer()</span><span class="st">`</span> fits a GLMM by Laplace approximation, which is <span class="st">`</span><span class="at">nAGQ = 1</span><span class="st">`</span>.</span>
+<span id="interpolate-41-2"><a href="#interpolate-41-2" aria-hidden="true" tabindex="-1"></a>Adaptive Gaussian quadrature with more points is a strictly better</span>
+<span id="interpolate-41-3"><a href="#interpolate-41-3" aria-hidden="true" tabindex="-1"></a>approximation to the same likelihood — ask <span class="cf">for</span> <span class="dv">25</span> of them.</span>
+<span id="interpolate-41-4"><a href="#interpolate-41-4" aria-hidden="true" tabindex="-1"></a>The random effect is written <span class="st">`</span><span class="at">(1 | id)</span><span class="st">`</span> <span class="cf">in</span> <span class="st">`</span><span class="at">lme4</span><span class="st">`'s formula syntax.</span></span>
+<span id="interpolate-41-5"><a href="#interpolate-41-5" aria-hidden="true" tabindex="-1"></a><span class="st">Compare the vitamin A row across the three columns, and then the two</span></span>
+<span id="interpolate-41-6"><a href="#interpolate-41-6" aria-hidden="true" tabindex="-1"></a><span class="st">log-likelihoods.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<details class="lsda-explain" data-for="q09">
+<summary class="lsda-explain-head">What this shows</summary>
+<div class="lsda-explain-body">
+<p>The vitamin A coefficient goes <strong>0.477 (PQL), 0.633 (Laplace), 0.604 (AGQ)</strong>, and the between-child standard deviation goes <strong>2.33, 2.72, 2.84</strong>.</p>
+<p>PQL is the odd one out, and it is smaller on both. This is the attenuation the lectures warned about: PQL replaces the binary response by a working linear model, and with only six 0/1 observations per child that approximation is poor. It shrinks the fixed effect by about a fifth and understates the between-child variation. For the Poisson counts in Q1 the same method would have been fine — it is the combination <em>binary response, small cluster</em> that breaks it.</p>
+<p>Laplace and AGQ are approximating the same likelihood, so compare their log-likelihoods: <strong>-672.3 against -666.4</strong>. Six log-likelihood units is not a rounding difference. Laplace is a one-point quadrature rule, and one point is not enough here; if the two had agreed, one point would have been enough and there would be nothing to gain from the extra work.</p>
+<p>The practical rule: use quadrature for binary responses when you can, check that adding points stops changing the answer, and treat PQL estimates of variance components as a lower bound.</p>
+<p>Carry the AGQ number forward. Next week you will fit the same data by GEE and get about <strong>0.28</strong> for vitamin A — less than half. Neither is wrong; they estimate different things, and week 5 is about which one answers your question.</p>
+</div>
+</details>
+<div id="week-complete" class="lsda-complete" hidden="" data-week="week04">
+</div></section>
+<section id="week-4-complete" class="level2">
+<h2 class="anchored" data-anchor-id="week-4-complete">Week 4 complete</h2>
+<div class="lsda-stamp">
+
+</div>
+<section id="what-you-have-learnt" class="level3">
+<h3 class="anchored" data-anchor-id="what-you-have-learnt">What you have learnt</h3>
+<p>You have moved from Gaussian responses to counts, and from GLMs to GLMMs.</p>
+<ul>
+<li><strong>Why a GLM is not enough.</strong> Fitting a Poisson GLM to repeated seizure counts treats all 236 observations as independent when they come from 59 patients. The estimates may be reasonable; the standard errors are not.</li>
+<li><strong>The exponential family and the log link.</strong> For a Poisson model each coefficient is a log rate ratio, so <code>exp(coef)</code> is a multiplicative effect on the expected count.</li>
+<li><strong>Factor versus numeric time.</strong> Treating <code>period</code> as a factor lets each period have its own effect instead of assuming a straight line in period number — a weaker and often more honest assumption.</li>
+<li><strong>GLMMs by penalised quasi-likelihood.</strong> Adding a patient-specific random intercept accounts for patients who simply seize more than the covariates predict. Notice what happened to the standard errors.</li>
+<li><strong>Subject-specific interpretation.</strong> Unlike the GEE you meet next week, a GLMM coefficient describes a change <em>for a given patient</em>, not for the population average. For a non-linear link those are genuinely different quantities.</li>
+</ul>
+</section></section></main></div>
+<div class="lsda-checkpoint">
+<h2>Check your understanding</h2>
+<p>Three questions on what you have just done. Not recorded, and you can retry as often as you like.</p>
+<div class="lsda-q" data-a="ZA==">
+<p class="lsda-stem"><strong>1.</strong> You fitted the same mean model as a Poisson GLM and then as a GLMM with a random intercept. What typically happens to the standard errors?</p>
+<div class="lsda-opts">
+<label><input type="radio" name="week04-q1" value="a"> <span>Standard errors are not comparable between the two</span></label>
+<label><input type="radio" name="week04-q1" value="b"> <span>The GLMM standard errors are always smaller</span></label>
+<label><input type="radio" name="week04-q1" value="c"> <span>They are identical</span></label>
+<label><input type="radio" name="week04-q1" value="d"> <span>The GLM standard errors are generally too small, because it treats repeated measurements on a patient as independent</span></label>
+</div>
+<div class="lsda-fb" hidden="">Ignoring the clustering overstates how much independent information the data contain, which deflates standard errors and inflates significance. This is the same failure as in week 1, now with counts. Note the coefficients themselves also shift, because a GLMM coefficient is subject-specific while the GLM's is closer to a marginal effect. </div>
+</div>
+<div class="lsda-q" data-a="Yg==">
+<p class="lsda-stem"><strong>2.</strong> Treating `period` as a factor rather than as a number changed the fitted values. What assumption did that relax?</p>
+<div class="lsda-opts">
+<label><input type="radio" name="week04-q2" value="a"> <span>That seizure counts are Poisson</span></label>
+<label><input type="radio" name="week04-q2" value="b"> <span>That the effect of time is a straight line in period number</span></label>
+<label><input type="radio" name="week04-q2" value="c"> <span>That the link is logarithmic</span></label>
+<label><input type="radio" name="week04-q2" value="d"> <span>That patients are independent</span></label>
+</div>
+<div class="lsda-fb" hidden="">Numeric `period` forces the change from period 1 to 2 to equal the change from 3 to 4. A factor lets each period take its own value, which is a weaker and usually more honest assumption when there are only four of them. The cost is three extra parameters instead of one. </div>
+</div>
+<div class="lsda-q" data-a="Yw==">
+<p class="lsda-stem"><strong>3.</strong> In the `glmmPQL` output, how would you interpret a coefficient of 0.85 on `lbase`?</p>
+<div class="lsda-opts">
+<label><input type="radio" name="week04-q3" value="a"> <span>Baseline seizures increase the count by 0.85</span></label>
+<label><input type="radio" name="week04-q3" value="b"> <span>The odds of a seizure rise by 85%</span></label>
+<label><input type="radio" name="week04-q3" value="c"> <span>\(\exp(0.85) \approx 2.34\), so a one-unit rise in log baseline multiplies a given patient's expected count by about 2.3</span></label>
+<label><input type="radio" name="week04-q3" value="d"> <span>85% of the variation is explained by baseline</span></label>
+</div>
+<div class="lsda-fb" hidden="">With a log link, coefficients act multiplicatively, so exponentiating gives a rate ratio. Because the random intercept is held fixed it is subject-specific — it compares the same patient under two values. Reading it as a percentage change in odds would apply to a logit link, not a log link.</div>
+</div>
+</div>
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyIsImxzZGEiLCJkcGx5ciIsImxhdHRpY2UiLCJsbWU0IiwiTUFTUyIsIm5sbWUiLCJ0aWR5ciJdLCJyZXBvcyI6WyJodHRwczovL29sYXR1bmppam9obnNvbi5yLXVuaXZlcnNlLmRldiJdfSwicmVuZGVyX2RmIjoiZGVmYXVsdCJ9
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMzk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0zOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzM5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMzktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0zOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzM5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMzkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzM5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0zNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzM0ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMzQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0zNC1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzM0ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zNCwge30pO1xuX3dlYnJfZmVlZGJhY2tfMzQgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzM0LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI0ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNC1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI0ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNCwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjQgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI0LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE0ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNC1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE0ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNCwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTQgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE0LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBleGVyY2lzZSBjb25maWd1cmF0aW9uXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKFxuICAgIHtcbiAgICAgIGlkOiBcIndlYnItOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzkgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzksIHt9KTtcbl93ZWJyX2ZlZWRiYWNrXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzkuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici00LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfNCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNCwge30pO1xuX3dlYnJfZmVlZGJhY2tfNCA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfNC5ldmFsdWF0b3IpO1xuICBjb25zdCBmZWVkYmFjayA9IGF3YWl0IGdyYWRlci5ncmFkZUV4ZXJjaXNlKCk7XG4gIGlmICghZmVlZGJhY2spIHJldHVybiBlbXB0eUZlZWRiYWNrO1xuICByZXR1cm4gZmVlZGJhY2s7XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTMiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8zID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTMtY29udGVudHNcIixcbiAgICAgIGVudmlyOiBgZXhlcmNpc2UtZW52LSR7YmxvY2suYXR0ci5leGVyY2lzZX1gLFxuICAgICAgZXJyb3I6IGZhbHNlLFxuICAgICAgY2FwdGlvbjogJ0V4ZXJjaXNlJyxcbiAgICB9LFxuICAgIGJsb2NrLmF0dHJcbiAgKTtcblxuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbnZpZXdvZiBfd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG5fd2Vicl9mZWVkYmFja18zID0ge1xuICBjb25zdCB7IFdlYlJHcmFkZXIgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IGVtcHR5RmVlZGJhY2sgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTtcblxuICBjb25zdCBncmFkZXIgPSBuZXcgV2ViUkdyYWRlcihfd2Vicl92YWx1ZV8zLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJfd2Vicl92YWx1ZV8yID0ge1xuICBjb25zdCB7IGhpZ2hsaWdodFIsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV2YWx1YXRpb24gY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7XG4gICAgaWQ6IFwid2Vici0yLWNvbnRlbnRzXCIsXG4gICAgZWNobzogdHJ1ZSxcbiAgICBvdXRwdXQ6IHRydWVcbiAgfSwgYmxvY2suYXR0cik7XG5cbiAgLy8gRXZhbHVhdGUgdGhlIHByb3ZpZGVkIFIgY29kZVxuICBjb25zdCByZXN1bHQgPSB3ZWJST2pzLnByb2Nlc3Moe2NvZGU6IGJsb2NrLmNvZGUsIG9wdGlvbnN9LCB7fSk7XG5cbiAgLy8gRWFybHkgeWllbGQgd2hpbGUgd2Ugd2FpdCBmb3IgdGhlIGZpcnN0IGV2YWx1YXRpb24gYW5kIHJlbmRlclxuICBpZiAob3B0aW9ucy5vdXRwdXQgJiYgIShcIjJcIiBpbiB3ZWJST2pzLnJlbmRlcmVkT2pzKSkge1xuICAgIGNvbnN0IGNvbnRhaW5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG4gICAgY29uc3Qgc3Bpbm5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG5cbiAgICBpZiAob3B0aW9ucy5lY2hvKSB7XG4gICAgICAvLyBTaG93IG91dHB1dCBhcyBoaWdobGlnaHRlZCBzb3VyY2VcbiAgICAgIGNvbnN0IHByZUVsZW0gPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwicHJlXCIpO1xuICAgICAgY29udGFpbmVyLmNsYXNzTmFtZSA9IFwic291cmNlQ29kZVwiO1xuICAgICAgcHJlRWxlbS5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGUgclwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChoaWdobGlnaHRSKGJsb2NrLmNvZGUpKTtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWdyb3cgc3Bpbm5lci1ncm93LXNtIG0tMiBwb3NpdGlvbi1hYnNvbHV0ZSB0b3AtMCBlbmQtMFwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChzcGlubmVyKTtcbiAgICAgIGNvbnRhaW5lci5hcHBlbmRDaGlsZChwcmVFbGVtKTtcbiAgICB9IGVsc2Uge1xuICAgICAgc3Bpbm5lci5jbGFzc05hbWUgPSBcInNwaW5uZXItYm9yZGVyIHNwaW5uZXItYm9yZGVyLXNtXCI7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgfVxuXG4gICAgeWllbGQgY29udGFpbmVyO1xuICB9XG5cbiAgd2ViUk9qcy5yZW5kZXJlZE9qc1tcIjJcIl0gPSB0cnVlO1xuICB5aWVsZCBhd2FpdCByZXN1bHQ7XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoiX3dlYnJfdmFsdWVfMSA9IHtcbiAgY29uc3QgeyBoaWdobGlnaHRSLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBldmFsdWF0aW9uIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oe1xuICAgIGlkOiBcIndlYnItMS1jb250ZW50c1wiLFxuICAgIGVjaG86IHRydWUsXG4gICAgb3V0cHV0OiB0cnVlXG4gIH0sIGJsb2NrLmF0dHIpO1xuXG4gIC8vIEV2YWx1YXRlIHRoZSBwcm92aWRlZCBSIGNvZGVcbiAgY29uc3QgcmVzdWx0ID0gd2ViUk9qcy5wcm9jZXNzKHtjb2RlOiBibG9jay5jb2RlLCBvcHRpb25zfSwge30pO1xuXG4gIC8vIEVhcmx5IHlpZWxkIHdoaWxlIHdlIHdhaXQgZm9yIHRoZSBmaXJzdCBldmFsdWF0aW9uIGFuZCByZW5kZXJcbiAgaWYgKG9wdGlvbnMub3V0cHV0ICYmICEoXCIxXCIgaW4gd2ViUk9qcy5yZW5kZXJlZE9qcykpIHtcbiAgICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuICAgIGNvbnN0IHNwaW5uZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuXG4gICAgaWYgKG9wdGlvbnMuZWNobykge1xuICAgICAgLy8gU2hvdyBvdXRwdXQgYXMgaGlnaGxpZ2h0ZWQgc291cmNlXG4gICAgICBjb25zdCBwcmVFbGVtID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcInByZVwiKTtcbiAgICAgIGNvbnRhaW5lci5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGVcIjtcbiAgICAgIHByZUVsZW0uY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlIHJcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoaGlnaGxpZ2h0UihibG9jay5jb2RlKSk7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ncm93IHNwaW5uZXItZ3Jvdy1zbSBtLTIgcG9zaXRpb24tYWJzb2x1dGUgdG9wLTAgZW5kLTBcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQocHJlRWxlbSk7XG4gICAgfSBlbHNlIHtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWJvcmRlciBzcGlubmVyLWJvcmRlci1zbVwiO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgIH1cblxuICAgIHlpZWxkIGNvbnRhaW5lcjtcbiAgfVxuXG4gIHdlYlJPanMucmVuZGVyZWRPanNbXCIxXCJdID0gdHJ1ZTtcbiAgeWllbGQgYXdhaXQgcmVzdWx0O1xufVxuIn0seyJjZWxsTmFtZSI6ImludGVycG9sYXRlLTYiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIGNvbnN0IHsgaW50ZXJwb2xhdGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IGJsb2NrX2lkID0gXCI2XCI7XG4gIGNvbnN0IGxhbmd1YWdlID0gXCJyXCI7XG4gIGNvbnN0IGRlZl9tYXAgPSB7XG59O1xuICBjb25zdCBlbGVtID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoYGludGVycG9sYXRlLSR7YmxvY2tfaWR9YCk7XG5cbiAgLy8gU3RvcmUgb3JpZ2luYWwgdGVtcGxhdGVkIEhUTUwgZm9yIHJlZmVyZW5jZSBpbiBmdXR1cmUgcmVhY3RpdmUgdXBkYXRlc1xuICBpZiAoIWVsZW0ub3JpZ0hUTUwpIGVsZW0ub3JpZ0hUTUwgPSBlbGVtLmlubmVySFRNTDtcblxuICAvLyBJbnRlcnBvbGF0ZSByZWFjdGl2ZSBPSlMgdmFyaWFibGVzIGludG8gZXN0YWJsaXNoZWQgSFRNTCBlbGVtZW50XG4gIGVsZW0uaW5uZXJIVE1MID0gZWxlbS5vcmlnSFRNTDtcbiAgT2JqZWN0LmtleXMoZGVmX21hcCkuZm9yRWFjaCgoZGVmKSA9PlxuICAgIGludGVycG9sYXRlKGVsZW0sIFwiJHtcIiArIGRlZiArIFwifVwiLCBkZWZfbWFwW2RlZl0sIGxhbmd1YWdlKVxuICApO1xufVxuIn0seyJjZWxsTmFtZSI6ImludGVycG9sYXRlLTExIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICBjb25zdCB7IGludGVycG9sYXRlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBibG9ja19pZCA9IFwiMTFcIjtcbiAgY29uc3QgbGFuZ3VhZ2UgPSBcInJcIjtcbiAgY29uc3QgZGVmX21hcCA9IHtcbn07XG4gIGNvbnN0IGVsZW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChgaW50ZXJwb2xhdGUtJHtibG9ja19pZH1gKTtcblxuICAvLyBTdG9yZSBvcmlnaW5hbCB0ZW1wbGF0ZWQgSFRNTCBmb3IgcmVmZXJlbmNlIGluIGZ1dHVyZSByZWFjdGl2ZSB1cGRhdGVzXG4gIGlmICghZWxlbS5vcmlnSFRNTCkgZWxlbS5vcmlnSFRNTCA9IGVsZW0uaW5uZXJIVE1MO1xuXG4gIC8vIEludGVycG9sYXRlIHJlYWN0aXZlIE9KUyB2YXJpYWJsZXMgaW50byBlc3RhYmxpc2hlZCBIVE1MIGVsZW1lbnRcbiAgZWxlbS5pbm5lckhUTUwgPSBlbGVtLm9yaWdIVE1MO1xuICBPYmplY3Qua2V5cyhkZWZfbWFwKS5mb3JFYWNoKChkZWYpID0+XG4gICAgaW50ZXJwb2xhdGUoZWxlbSwgXCIke1wiICsgZGVmICsgXCJ9XCIsIGRlZl9tYXBbZGVmXSwgbGFuZ3VhZ2UpXG4gICk7XG59XG4ifSx7ImNlbGxOYW1lIjoiaW50ZXJwb2xhdGUtMTYiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIGNvbnN0IHsgaW50ZXJwb2xhdGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IGJsb2NrX2lkID0gXCIxNlwiO1xuICBjb25zdCBsYW5ndWFnZSA9IFwiclwiO1xuICBjb25zdCBkZWZfbWFwID0ge1xufTtcbiAgY29uc3QgZWxlbSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGBpbnRlcnBvbGF0ZS0ke2Jsb2NrX2lkfWApO1xuXG4gIC8vIFN0b3JlIG9yaWdpbmFsIHRlbXBsYXRlZCBIVE1MIGZvciByZWZlcmVuY2UgaW4gZnV0dXJlIHJlYWN0aXZlIHVwZGF0ZXNcbiAgaWYgKCFlbGVtLm9yaWdIVE1MKSBlbGVtLm9yaWdIVE1MID0gZWxlbS5pbm5lckhUTUw7XG5cbiAgLy8gSW50ZXJwb2xhdGUgcmVhY3RpdmUgT0pTIHZhcmlhYmxlcyBpbnRvIGVzdGFibGlzaGVkIEhUTUwgZWxlbWVudFxuICBlbGVtLmlubmVySFRNTCA9IGVsZW0ub3JpZ0hUTUw7XG4gIE9iamVjdC5rZXlzKGRlZl9tYXApLmZvckVhY2goKGRlZikgPT5cbiAgICBpbnRlcnBvbGF0ZShlbGVtLCBcIiR7XCIgKyBkZWYgKyBcIn1cIiwgZGVmX21hcFtkZWZdLCBsYW5ndWFnZSlcbiAgKTtcbn1cbiJ9LHsiY2VsbE5hbWUiOiJpbnRlcnBvbGF0ZS0yMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgY29uc3QgeyBpbnRlcnBvbGF0ZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgYmxvY2tfaWQgPSBcIjIxXCI7XG4gIGNvbnN0IGxhbmd1YWdlID0gXCJyXCI7XG4gIGNvbnN0IGRlZl9tYXAgPSB7XG59O1xuICBjb25zdCBlbGVtID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoYGludGVycG9sYXRlLSR7YmxvY2tfaWR9YCk7XG5cbiAgLy8gU3RvcmUgb3JpZ2luYWwgdGVtcGxhdGVkIEhUTUwgZm9yIHJlZmVyZW5jZSBpbiBmdXR1cmUgcmVhY3RpdmUgdXBkYXRlc1xuICBpZiAoIWVsZW0ub3JpZ0hUTUwpIGVsZW0ub3JpZ0hUTUwgPSBlbGVtLmlubmVySFRNTDtcblxuICAvLyBJbnRlcnBvbGF0ZSByZWFjdGl2ZSBPSlMgdmFyaWFibGVzIGludG8gZXN0YWJsaXNoZWQgSFRNTCBlbGVtZW50XG4gIGVsZW0uaW5uZXJIVE1MID0gZWxlbS5vcmlnSFRNTDtcbiAgT2JqZWN0LmtleXMoZGVmX21hcCkuZm9yRWFjaCgoZGVmKSA9PlxuICAgIGludGVycG9sYXRlKGVsZW0sIFwiJHtcIiArIGRlZiArIFwifVwiLCBkZWZfbWFwW2RlZl0sIGxhbmd1YWdlKVxuICApO1xufVxuIn0seyJjZWxsTmFtZSI6ImludGVycG9sYXRlLTI2IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICBjb25zdCB7IGludGVycG9sYXRlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBibG9ja19pZCA9IFwiMjZcIjtcbiAgY29uc3QgbGFuZ3VhZ2UgPSBcInJcIjtcbiAgY29uc3QgZGVmX21hcCA9IHtcbn07XG4gIGNvbnN0IGVsZW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChgaW50ZXJwb2xhdGUtJHtibG9ja19pZH1gKTtcblxuICAvLyBTdG9yZSBvcmlnaW5hbCB0ZW1wbGF0ZWQgSFRNTCBmb3IgcmVmZXJlbmNlIGluIGZ1dHVyZSByZWFjdGl2ZSB1cGRhdGVzXG4gIGlmICghZWxlbS5vcmlnSFRNTCkgZWxlbS5vcmlnSFRNTCA9IGVsZW0uaW5uZXJIVE1MO1xuXG4gIC8vIEludGVycG9sYXRlIHJlYWN0aXZlIE9KUyB2YXJpYWJsZXMgaW50byBlc3RhYmxpc2hlZCBIVE1MIGVsZW1lbnRcbiAgZWxlbS5pbm5lckhUTUwgPSBlbGVtLm9yaWdIVE1MO1xuICBPYmplY3Qua2V5cyhkZWZfbWFwKS5mb3JFYWNoKChkZWYpID0+XG4gICAgaW50ZXJwb2xhdGUoZWxlbSwgXCIke1wiICsgZGVmICsgXCJ9XCIsIGRlZl9tYXBbZGVmXSwgbGFuZ3VhZ2UpXG4gICk7XG59XG4ifSx7ImNlbGxOYW1lIjoiaW50ZXJwb2xhdGUtMzEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIGNvbnN0IHsgaW50ZXJwb2xhdGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IGJsb2NrX2lkID0gXCIzMVwiO1xuICBjb25zdCBsYW5ndWFnZSA9IFwiclwiO1xuICBjb25zdCBkZWZfbWFwID0ge1xufTtcbiAgY29uc3QgZWxlbSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGBpbnRlcnBvbGF0ZS0ke2Jsb2NrX2lkfWApO1xuXG4gIC8vIFN0b3JlIG9yaWdpbmFsIHRlbXBsYXRlZCBIVE1MIGZvciByZWZlcmVuY2UgaW4gZnV0dXJlIHJlYWN0aXZlIHVwZGF0ZXNcbiAgaWYgKCFlbGVtLm9yaWdIVE1MKSBlbGVtLm9yaWdIVE1MID0gZWxlbS5pbm5lckhUTUw7XG5cbiAgLy8gSW50ZXJwb2xhdGUgcmVhY3RpdmUgT0pTIHZhcmlhYmxlcyBpbnRvIGVzdGFibGlzaGVkIEhUTUwgZWxlbWVudFxuICBlbGVtLmlubmVySFRNTCA9IGVsZW0ub3JpZ0hUTUw7XG4gIE9iamVjdC5rZXlzKGRlZl9tYXApLmZvckVhY2goKGRlZikgPT5cbiAgICBpbnRlcnBvbGF0ZShlbGVtLCBcIiR7XCIgKyBkZWYgKyBcIn1cIiwgZGVmX21hcFtkZWZdLCBsYW5ndWFnZSlcbiAgKTtcbn1cbiJ9LHsiY2VsbE5hbWUiOiJpbnRlcnBvbGF0ZS0zNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgY29uc3QgeyBpbnRlcnBvbGF0ZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgYmxvY2tfaWQgPSBcIjM2XCI7XG4gIGNvbnN0IGxhbmd1YWdlID0gXCJyXCI7XG4gIGNvbnN0IGRlZl9tYXAgPSB7XG59O1xuICBjb25zdCBlbGVtID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoYGludGVycG9sYXRlLSR7YmxvY2tfaWR9YCk7XG5cbiAgLy8gU3RvcmUgb3JpZ2luYWwgdGVtcGxhdGVkIEhUTUwgZm9yIHJlZmVyZW5jZSBpbiBmdXR1cmUgcmVhY3RpdmUgdXBkYXRlc1xuICBpZiAoIWVsZW0ub3JpZ0hUTUwpIGVsZW0ub3JpZ0hUTUwgPSBlbGVtLmlubmVySFRNTDtcblxuICAvLyBJbnRlcnBvbGF0ZSByZWFjdGl2ZSBPSlMgdmFyaWFibGVzIGludG8gZXN0YWJsaXNoZWQgSFRNTCBlbGVtZW50XG4gIGVsZW0uaW5uZXJIVE1MID0gZWxlbS5vcmlnSFRNTDtcbiAgT2JqZWN0LmtleXMoZGVmX21hcCkuZm9yRWFjaCgoZGVmKSA9PlxuICAgIGludGVycG9sYXRlKGVsZW0sIFwiJHtcIiArIGRlZiArIFwifVwiLCBkZWZfbWFwW2RlZl0sIGxhbmd1YWdlKVxuICApO1xufVxuIn0seyJjZWxsTmFtZSI6ImludGVycG9sYXRlLTQxIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICBjb25zdCB7IGludGVycG9sYXRlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBibG9ja19pZCA9IFwiNDFcIjtcbiAgY29uc3QgbGFuZ3VhZ2UgPSBcInJcIjtcbiAgY29uc3QgZGVmX21hcCA9IHtcbn07XG4gIGNvbnN0IGVsZW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChgaW50ZXJwb2xhdGUtJHtibG9ja19pZH1gKTtcblxuICAvLyBTdG9yZSBvcmlnaW5hbCB0ZW1wbGF0ZWQgSFRNTCBmb3IgcmVmZXJlbmNlIGluIGZ1dHVyZSByZWFjdGl2ZSB1cGRhdGVzXG4gIGlmICghZWxlbS5vcmlnSFRNTCkgZWxlbS5vcmlnSFRNTCA9IGVsZW0uaW5uZXJIVE1MO1xuXG4gIC8vIEludGVycG9sYXRlIHJlYWN0aXZlIE9KUyB2YXJpYWJsZXMgaW50byBlc3RhYmxpc2hlZCBIVE1MIGVsZW1lbnRcbiAgZWxlbS5pbm5lckhUTUwgPSBlbGVtLm9yaWdIVE1MO1xuICBPYmplY3Qua2V5cyhkZWZfbWFwKS5mb3JFYWNoKChkZWYpID0+XG4gICAgaW50ZXJwb2xhdGUoZWxlbSwgXCIke1wiICsgZGVmICsgXCJ9XCIsIGRlZl9tYXBbZGVmXSwgbGFuZ3VhZ2UpXG4gICk7XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici1wcmVsdWRlIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoid2ViUk9qcyA9IHtcbiAgY29uc3QgeyBXZWJSLCBDaGFubmVsVHlwZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZS5XZWJSO1xuICBjb25zdCB7XG4gICAgV2ViUkV2YWx1YXRvcixcbiAgICBXZWJSRW52aXJvbm1lbnRNYW5hZ2VyLFxuICAgIHNldHVwUixcbiAgICBiNjREZWNvZGUsXG4gICAgY29sbGFwc2VQYXRoXG4gIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuXG4gIGNvbnN0IHN0YXR1c0NvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1zdGF0dXNcIik7XG4gIGNvbnN0IGluZGljYXRvckNvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGluZGljYXRvckNvbnRhaW5lci5jbGFzc0xpc3QucmVtb3ZlKFwiZC1ub25lXCIpO1xuXG4gIGxldCBzdGF0dXNUZXh0ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKVxuICBzdGF0dXNUZXh0LmNsYXNzTGlzdCA9IFwiZXhlcmNpc2UtbG9hZGluZy1kZXRhaWxzXCI7XG4gIHN0YXR1c1RleHQgPSBzdGF0dXNDb250YWluZXIuYXBwZW5kQ2hpbGQoc3RhdHVzVGV4dCk7XG4gIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5pdGlhbGlzZWA7XG5cbiAgLy8gSG9pc3QgaW5kaWNhdG9yIG91dCBmcm9tIGZpbmFsIHNsaWRlIHdoZW4gcnVubmluZyB1bmRlciByZXZlYWxcbiAgY29uc3QgcmV2ZWFsU3RhdHVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgLmV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpZiAocmV2ZWFsU3RhdHVzKSB7XG4gICAgcmV2ZWFsU3RhdHVzLnJlbW92ZSgpO1xuICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsID4gLnNsaWRlc1wiKS5hcHBlbmRDaGlsZChyZXZlYWxTdGF0dXMpO1xuICB9XG5cbiAgLy8gTWFrZSBhbnkgcmV2ZWFsIHNsaWRlcyB3aXRoIGxpdmUgY2VsbHMgc2Nyb2xsYWJsZVxuICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnJldmVhbCAuZXhlcmNpc2UtY2VsbFwiKS5mb3JFYWNoKChlbCkgPT4ge1xuICAgIGVsLmNsb3Nlc3QoJ3NlY3Rpb24uc2xpZGUnKS5jbGFzc0xpc3QuYWRkKFwic2Nyb2xsYWJsZVwiKTtcbiAgfSlcblxuICAvLyB3ZWJSIHN1cHBsZW1lbnRhbCBkYXRhIGFuZCBvcHRpb25zXG4gIGNvbnN0IGRhdGFDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItZGF0YVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKGI2NERlY29kZShkYXRhQ29udGVudCkpO1xuXG4gIC8vIEdyYWIgbGlzdCBvZiByZXNvdXJjZXMgdG8gYmUgZG93bmxvYWRlZFxuICBjb25zdCBmaWxlc0NvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwidmZzLWZpbGVcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBmaWxlcyA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGZpbGVzQ29udGVudCkpO1xuXG4gIC8vIEluaXRpYWxpc2Ugd2ViUiBhbmQgc2V0dXAgZm9yIFIgY29kZSBldmFsdWF0aW9uXG4gIGxldCB3ZWJSUHJvbWlzZSA9IChhc3luYyAod2ViUikgPT4ge1xuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgd2ViUmA7XG4gICAgYXdhaXQgd2ViUi5pbml0KCk7XG5cbiAgICAvLyBJbnN0YWxsIHByb3ZpZGVkIGxpc3Qgb2YgcGFja2FnZXNcbiAgICAvLyBFbnN1cmUgd2ViUiBkZWZhdWx0IHJlcG8gaXMgaW5jbHVkZWRcbiAgICBkYXRhLnBhY2thZ2VzLnJlcG9zLnB1c2goXCJodHRwczovL3JlcG8uci13YXNtLm9yZ1wiKVxuICAgIGF3YWl0IGRhdGEucGFja2FnZXMucGtncy5tYXAoKHBrZykgPT4gKCkgPT4ge1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyBwYWNrYWdlOiAke3BrZ31gO1xuICAgICAgcmV0dXJuIHdlYlIuZXZhbFJWb2lkKGBcbiAgICAgICAgd2Vicjo6aW5zdGFsbChwa2csIHJlcG9zID0gcmVwb3MpXG4gICAgICAgIGxpYnJhcnkocGtnLCBjaGFyYWN0ZXIub25seSA9IFRSVUUpXG4gICAgICBgLCB7IGVudjoge1xuICAgICAgICBwa2c6IHBrZyxcbiAgICAgICAgcmVwb3M6IGRhdGEucGFja2FnZXMucmVwb3MsXG4gICAgICB9fSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICAvLyBEb3dubG9hZCBhbmQgaW5zdGFsbCByZXNvdXJjZXNcbiAgICBhd2FpdCBmaWxlcy5tYXAoKGZpbGUpID0+IGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG5hbWUgPSBmaWxlLnN1YnN0cmluZyhmaWxlLmxhc3RJbmRleE9mKCcvJykgKyAxKTtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcmVzb3VyY2U6ICR7bmFtZX1gO1xuICAgICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaChmaWxlKTtcbiAgICAgIGlmICghcmVzcG9uc2Uub2spIHtcbiAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBDYW4ndCBkb3dubG9hZCBcXGAke2ZpbGV9XFxgLiBFcnJvciAke3Jlc3BvbnNlLnN0YXR1c306IFwiJHtyZXNwb25zZS5zdGF0dXNUZXh0fVwiLmApO1xuICAgICAgfVxuICAgICAgY29uc3QgZGF0YSA9IGF3YWl0IHJlc3BvbnNlLmFycmF5QnVmZmVyKCk7XG5cbiAgICAgIC8vIFN0b3JlIFVSTHMgaW4gdGhlIGN3ZCB3aXRob3V0IGFueSBzdWJkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBpZiAoZmlsZS5pbmNsdWRlcyhcIjovL1wiKSkge1xuICAgICAgICBmaWxlID0gbmFtZTtcbiAgICAgIH1cblxuICAgICAgLy8gQ29sbGFwc2UgaGlnaGVyIGRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGZpbGUgPSBjb2xsYXBzZVBhdGgoZmlsZSk7XG5cbiAgICAgIC8vIENyZWF0ZSBkaXJlY3RvcnkgdHJlZSwgaWdub3JpbmcgXCJkaXJlY3RvcnkgZXhpc3RzXCIgVkZTIGVycm9yc1xuICAgICAgY29uc3QgcGFydHMgPSBmaWxlLnNwbGl0KCcvJykuc2xpY2UoMCwgLTEpO1xuICAgICAgbGV0IHBhdGggPSAnJztcbiAgICAgIHdoaWxlIChwYXJ0cy5sZW5ndGggPiAwKSB7XG4gICAgICAgIHBhdGggKz0gcGFydHMuc2hpZnQoKSArICcvJztcbiAgICAgICAgY29uc3QgYW5hbHlzaXMgPSBhd2FpdCB3ZWJSLkZTLmFuYWx5emVQYXRoKHBhdGgpO1xuICAgICAgICBpZiAoIWFuYWx5c2lzLmV4aXN0cykge1xuICAgICAgICAgIHRyeSB7XG4gICAgICAgICAgICBhd2FpdCB3ZWJSLkZTLm1rZGlyKHBhdGgpO1xuICAgICAgICAgIH0gY2F0Y2ggKGUpIHtcbiAgICAgICAgICAgIHRocm93IG5ldyBFcnJvcihgRmlsZXN5c3RlbSBFcnJvcjogXCIke2UubWVzc2FnZX1cIi5gKTtcbiAgICAgICAgICB9XG4gICAgICAgIH1cbiAgICAgIH1cblxuICAgICAgLy8gV3JpdGUgdGhpcyBmaWxlIHRvIHRoZSBWRlNcbiAgICAgIHJldHVybiBhd2FpdCB3ZWJSLkZTLndyaXRlRmlsZShmaWxlLCBuZXcgVWludDhBcnJheShkYXRhKSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluc3RhbGxpbmcgd2ViUiBzaGltc2A7XG4gICAgYXdhaXQgd2ViUi5ldmFsUlZvaWQoYHdlYnI6OnNoaW1faW5zdGFsbCgpYCk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYFdlYlIgZW52aXJvbm1lbnQgc2V0dXBgO1xuICAgIGF3YWl0IHNldHVwUih3ZWJSLCBkYXRhKTtcblxuICAgIHN0YXR1c1RleHQucmVtb3ZlKCk7XG4gICAgaWYgKHN0YXR1c0NvbnRhaW5lci5jaGlsZHJlbi5sZW5ndGggPT0gMCkge1xuICAgICAgc3RhdHVzQ29udGFpbmVyLnBhcmVudE5vZGUucmVtb3ZlKCk7XG4gICAgfVxuICAgIHJldHVybiB3ZWJSO1xuICB9KShuZXcgV2ViUihkYXRhLm9wdGlvbnMpKTtcblxuICAvLyBLZWVwIHRyYWNrIG9mIGluaXRpYWwgT0pTIGJsb2NrIHJlbmRlclxuICBjb25zdCByZW5kZXJlZE9qcyA9IHt9O1xuXG4gIGNvbnN0IHByb2Nlc3MgPSBhc3luYyAoY29udGV4dCwgaW5wdXRzKSA9PiB7XG4gICAgY29uc3Qgd2ViUiA9IGF3YWl0IHdlYlJQcm9taXNlO1xuICAgIGNvbnN0IGV2YWx1YXRvciA9IG5ldyBXZWJSRXZhbHVhdG9yKHdlYlIsIGNvbnRleHQpXG4gICAgYXdhaXQgZXZhbHVhdG9yLnByb2Nlc3MoaW5wdXRzKTtcbiAgICByZXR1cm4gZXZhbHVhdG9yLmNvbnRhaW5lcjtcbiAgfVxuXG4gIHJldHVybiB7XG4gICAgcHJvY2VzcyxcbiAgICB3ZWJSUHJvbWlzZSxcbiAgICByZW5kZXJlZE9qcyxcbiAgfTtcbn1cbiJ9XX0=
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+
+
+
+ <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/olatunjijohnson\.github\.io\/lsda-tutorials");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+ <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>MATH48132 / MATH68132 — University of Manchester</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Solutions and the coursework brief are on Canvas.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
